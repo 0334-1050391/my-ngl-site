@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Send Me Anonymous Messages</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: linear-gradient(135deg, #ff512f, #dd2476);
+      padding: 20px;
+    }
+    .container {
+      width: 100%;
+      max-width: 400px;
+    }
+    .card {
+      background: #ffffff;
+      border-radius: 22px;
+      overflow: hidden;
+      box-shadow: 0 15px 35px rgba(0, 0, 0, 0.25);
+    }
+    .header {
+      background: #18181b;
+      color: #ffffff;
+      padding: 20px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .avatar {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #ff512f, #dd2476);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-weight: bold;
+      font-size: 18px;
+    }
+    .header-text h3 {
+      margin: 0;
+      font-size: 15px;
+      color: #f4f4f5;
+    }
+    .header-text p {
+      margin: 3px 0 0;
+      font-size: 13px;
+      color: #a1a1aa;
+    }
+    .body-box {
+      padding: 20px;
+      background: rgba(255, 255, 255, 0.92);
+    }
+    textarea {
+      width: 100%;
+      border: none;
+      background: #f4f4f5;
+      border-radius: 14px;
+      padding: 15px;
+      font-size: 16px;
+      resize: none;
+      outline: none;
+      color: #18181b;
+    }
+    textarea::placeholder {
+      color: #71717a;
+    }
+    .dice-btn {
+      margin-top: 10px;
+      background: #f4f4f5;
+      border: none;
+      padding: 8px 14px;
+      border-radius: 20px;
+      font-size: 13px;
+      cursor: pointer;
+      color: #3f3f46;
+      font-weight: 600;
+    }
+    .dice-btn:hover {
+      background: #e4e4e7;
+    }
+    .send-btn {
+      width: 100%;
+      margin-top: 16px;
+      padding: 15px;
+      border: none;
+      border-radius: 30px;
+      background: #18181b;
+      color: #ffffff;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+    .send-btn:hover {
+      transform: scale(1.02);
+    }
+    .footer-note {
+      text-align: center;
+      color: #ffffff;
+      font-size: 13px;
+      margin-top: 14px;
+      opacity: 0.9;
+    }
+    #status {
+      text-align: center;
+      margin-top: 12px;
+      font-size: 14px;
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="card">
+      <div class="header">
+        <div class="avatar">T</div>
+        <div class="header-text">
+          <h3>@tania</h3>
+          <p>send me anonymous messages!</p>
+        </div>
+      </div>
+
+      <div class="body-box">
+        <form id="anonForm">
+          <textarea id="secretMsg" rows="4" placeholder="send me anonymous messages..." required></textarea>
+          <button type="button" class="dice-btn" id="randomPrompt">🎲 Random question</button>
+          <button type="submit" class="send-btn">Send!</button>
+        </form>
+        <div id="status"></div>
+      </div>
+    </div>
+    <p class="footer-note">🔒 100% anonymous q&a</p>
+  </div>
+
+  <script>
+    const WEBHOOK_URL = "https://tayyaba11.app.n8n.cloud/webhook/5ef54380-4287-45cb-8b33-36d948fe6870";
+    const prompts = [
+      "What is one thing you never told me?",
+      "Be honest: what was your first impression of me?",
+      "Drop a song recommendation for me!",
+      "If we could go anywhere right now, where would we go?",
+      "Give me an honest piece of advice!"
+    ];
+
+    document.getElementById("randomPrompt").addEventListener("click", () => {
+      const random = prompts[Math.floor(Math.random() * prompts.length)];
+      document.getElementById("secretMsg").value = random;
+    });
+
+    document.getElementById("anonForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const status = document.getElementById("status");
+      const msgInput = document.getElementById("secretMsg");
+
+      status.style.color = "#3f3f46";
+      status.textContent = "Sending secretly...";
+
+      const payload = {
+        secretMessage: msgInput.value.trim(),
+        sentTime: new Date().toLocaleString()
+      };
+
+    try {
+        await fetch(WEBHOOK_URL, {
+          method: "POST",
+          mode: "no-cors",
+          body: JSON.stringify(payload)
+        });
+
+        status.style.color = "#15803d";
+        status.textContent = "Sent anonymously! 🎉";
+        msgInput.value = "";
+      } catch (err) {
+        status.style.color = "#b91c1c";
+        status.textContent = "Failed to send: " + err.message;
+      }
+    });
+  </script>
+</body>
+</html>
